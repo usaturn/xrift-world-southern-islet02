@@ -1,8 +1,8 @@
 {
   "world": {
     "distDir": "./dist",
-    "title": "南の小島",
-    "description": "真っ白な雲が浮かぶ青空の下、寄せては返す波が砂浜を濡らす南の海の小さな島。ヤシの木陰、波打ち際の貝殻や流れ着いた瓶、砂の上を走るカニを眺めながら、腰の深さまで海に入れます。",
+    "title": "AI Slop 南の小島 Opus5.5",
+    "description": "真っ白な雲が浮かぶ青空の下、寄せては返す波が砂浜を濡らす南の海の小さな島。ヤシの木陰、波打ち際の貝殻や流れ着いた瓶、砂の上を走るカニを眺めながら、腰の深さまで海に入れます。 GitHub: https://github.com/usaturn/xrift-world-southern-islet02",
     "thumbnailPath": "thumbnail.png",
     "buildCommand": "npm run build",
     "ignore": [
