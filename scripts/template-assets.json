@@ -1,0 +1,19 @@
+{
+  "kind": "xrift-world",
+  "xrift_kind": "world",
+  "template": "WebXR-JP/xrift-world-template#21af15dfded7c0abc6493eed4f486782dc01f9e6",
+  "project_name": "xrift-world-southern-islet02",
+  "cli": "0.27.0",
+  "assets": [
+    {
+      "path": "public/thumbnail.png",
+      "sha256": "bd0e67abf075b0f0b8e5c41fcdc06289e4e8fc189babdf625556ad4c1b3596ea",
+      "size": 632488
+    },
+    {
+      "path": "public/tokyo-station.jpg",
+      "sha256": "613c5e5af594cf273bc14076cc86761a74826e9c57fbcec1e45c42a988fd3265",
+      "size": 904831
+    }
+  ]
+}
