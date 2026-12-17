@@ -1,76 +1,75 @@
+/**
+ * 南の小島（Spec §5.A の World の骨組み）。
+ *
+ * - 島の計算はすべて原点に置かれる前提なので、WorldProps に position・scale を持たない（拡大・移動すると当たりと海岸の場がずれる）。
+ * - 時計・当たり・境界・スポーン・光は Suspense の外（ベイクを待たない。プレイヤーが表示用のベイクの間に落ちない）。
+ * - SpawnPoint は最初のフレームで姿勢を記録するので、最終の位置でマウントする（Suspense の中に入れない）。
+ * - 各パッケージは Slot の中（ErrorBoundary・Suspense・温め・`?only=`/`hide=`）。
+ */
 import { SpawnPoint } from '@xrift/world-components'
-import { RigidBody } from '@react-three/rapier'
-import { useRef } from 'react'
-import { Mesh } from 'three'
-import { Skybox } from './components/Skybox'
-import { COLORS, WORLD_CONFIG } from './constants'
+import { Suspense, useMemo } from 'react'
+import { BeachProps } from './components/BeachProps'
+import { Birds } from './components/Birds'
+import { Boundary } from './components/Boundary'
+import { Crabs } from './components/Crabs'
+import { WorldAudio } from './components/Audio'
+import { Lighting } from './components/Lighting'
+import { Ocean } from './components/Ocean'
+import { Palms } from './components/Palms'
+import { Sky } from './components/Sky'
+import { TerrainVisual } from './components/Terrain'
+import { TerrainCollider } from './components/Terrain/collider'
+import { Vegetation } from './components/Vegetation'
+import { ClockDriver } from './world/clock'
+import { computeSpawn } from './world/islandField'
+import { FieldGate, Slot, WarmUp } from './world/slot'
 
-export interface WorldProps {
-  position?: [number, number, number]
-  scale?: number
-}
+/** 島は原点に置く前提なので、外から受け取る設定は無い */
+export type WorldProps = Record<string, never>
 
-export const World: React.FC<WorldProps> = ({ position = [0, 0, 0], scale = 1 }) => {
-  const groundRef = useRef<Mesh>(null)
-  const worldSize = WORLD_CONFIG.size * scale
-  const wallHeight = WORLD_CONFIG.wallHeight * scale
-  const wallThickness = WORLD_CONFIG.wallThickness * scale
-
+export const World: React.FC<WorldProps> = () => {
+  const spawn = useMemo(computeSpawn, [])
   return (
-    <group position={position} scale={scale}>
-
-      {/* ========== 環境・照明 ========== */}
-      <Skybox radius={500} />
-      <ambientLight intensity={0.3} />
-      <directionalLight
-        position={[5, 10, 5]}
-        intensity={1.5}
-        castShadow
-        shadow-mapSize-width={512}
-        shadow-mapSize-height={512}
-        shadow-camera-far={80}
-        shadow-camera-left={-30}
-        shadow-camera-right={30}
-        shadow-camera-top={30}
-        shadow-camera-bottom={-30}
-      />
-      <RigidBody type="fixed" colliders="cuboid" restitution={0} friction={0}>
-        <mesh ref={groundRef} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]} receiveShadow>
-          <planeGeometry args={[worldSize, worldSize]} />
-          <meshLambertMaterial color={COLORS.ground} />
-        </mesh>
-      </RigidBody>
-
-      {/* ========== 壁 ========== */}
-      <RigidBody type="fixed" colliders="cuboid" restitution={0} friction={0}>
-        <mesh position={[worldSize / 2, wallHeight / 2, 0]} castShadow>
-          <boxGeometry args={[wallThickness, wallHeight, worldSize]} />
-          <meshLambertMaterial color={COLORS.wall} />
-        </mesh>
-      </RigidBody>
-      <RigidBody type="fixed" colliders="cuboid" restitution={0} friction={0}>
-        <mesh position={[-worldSize / 2, wallHeight / 2, 0]} castShadow>
-          <boxGeometry args={[wallThickness, wallHeight, worldSize]} />
-          <meshLambertMaterial color={COLORS.wall} />
-        </mesh>
-      </RigidBody>
-      <RigidBody type="fixed" colliders="cuboid" restitution={0} friction={0}>
-        <mesh position={[0, wallHeight / 2, worldSize / 2]} castShadow>
-          <boxGeometry args={[worldSize, wallHeight, wallThickness]} />
-          <meshLambertMaterial color={COLORS.wall} />
-        </mesh>
-      </RigidBody>
-      <RigidBody type="fixed" colliders="cuboid" restitution={0} friction={0}>
-        <mesh position={[0, wallHeight / 2, -worldSize / 2]} castShadow>
-          <boxGeometry args={[worldSize, wallHeight, wallThickness]} />
-          <meshLambertMaterial color={COLORS.wall} />
-        </mesh>
-      </RigidBody>
-
-      {/* ========== スポーン ========== */}
-      <group position={[0, 0, 8]}>
-        <SpawnPoint />
+    <group name="islet">
+      <ClockDriver />
+      <TerrainCollider />
+      <Boundary />
+      <group name="__spawn">
+        <SpawnPoint position={spawn.position} yaw={spawn.yawDeg} />
       </group>
+      <Lighting />
+      <Suspense fallback={null}>
+        <FieldGate>
+          <Slot name="Sky">
+            <Sky />
+          </Slot>
+          <Slot name="Terrain">
+            <TerrainVisual />
+          </Slot>
+          <Slot name="Ocean">
+            <Ocean />
+          </Slot>
+          <Slot name="Palms">
+            <Palms />
+          </Slot>
+          <Slot name="Vegetation">
+            <Vegetation />
+          </Slot>
+          <Slot name="BeachProps">
+            <BeachProps />
+          </Slot>
+          <Slot name="Crabs">
+            <Crabs />
+          </Slot>
+          <Slot name="Birds">
+            <Birds />
+          </Slot>
+          <Slot name="Audio">
+            <WorldAudio />
+          </Slot>
+          <WarmUp />
+        </FieldGate>
+      </Suspense>
     </group>
   )
 }
