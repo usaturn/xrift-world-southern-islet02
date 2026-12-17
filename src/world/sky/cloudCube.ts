@@ -38,12 +38,12 @@ import { CLOUDS_GLSL } from './clouds.glsl'
 import { WEATHER_GLSL } from './weather'
 
 export const TILE = 64
-/** 最初の埋めの 1 フレームのタイル数（high は 1/4 面、low は 1 面） */
+/** 最初の埋めの 1 フレームのタイル数（時刻を止めたとき。動かすときは 1/FROZEN_PASSES） */
 const FILL_PER_FRAME = 16
 /** 履歴と混ぜる割合 */
 const HISTORY_ALPHA = 0.2
-/** 時刻を止めたときの 1 タイルのずらしの回数 */
-const FROZEN_PASSES = 6
+/** 最初の埋めの 1 タイルのずらしの回数（1 回だと入った直後の雲が粒っぽい） */
+const FROZEN_PASSES = 4
 /** これより下だけのタイルは描かない */
 const MIN_Y = -0.03
 
@@ -58,7 +58,7 @@ interface TierParams {
 
 export const CLOUD_TIER: Record<QualityTier, TierParams> = {
   high: { size: 512, steps: 48, lightSteps: 5, lightStep0: 45, lightStepMul: 2, detail: true },
-  low: { size: 256, steps: 24, lightSteps: 2, lightStep0: 110, lightStepMul: 4, detail: false },
+  low: { size: 384, steps: 24, lightSteps: 2, lightStep0: 110, lightStepMul: 4, detail: false },
 }
 
 /** 共有の uniform の宣言（雲・ドームのシェーダーが使う分） */
@@ -298,7 +298,7 @@ export class CloudCube {
       this.cleared = true
     }
     const fill = !this.filled
-    const n = fill ? FILL_PER_FRAME : tilesPerFrame
+    const n = fill ? (frozen ? FILL_PER_FRAME : FILL_PER_FRAME / FROZEN_PASSES) : tilesPerFrame
     const mu = this.march.uniforms
     let finished = false
     for (let i = 0; i < n; i++) {
@@ -310,7 +310,7 @@ export class CloudCube {
       mu.uFace.value = tile.face
       ;(mu.uOrigin.value as Vector2).set(ox, oy)
       mu.uAlpha.value = fill ? 1 : HISTORY_ALPHA
-      mu.uPasses.value = fill && frozen ? FROZEN_PASSES : 1
+      mu.uPasses.value = fill ? FROZEN_PASSES : 1
       mu.uDt.value = fill ? 0 : Math.min(30, Math.max(0, tAbs - this.lastT[idx]))
       mu.uUpdateIdx.value = this.count[idx] % 1024
       this.mesh.material = this.march

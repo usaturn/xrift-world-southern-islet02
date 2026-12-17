@@ -15,7 +15,7 @@ export function TerrainVisual() {
   const { tier } = useQuality()
   const arrays = useMaterialArrays()
   const { geometry } = use(loadTerrainGeometry(field, tier))
-  const material = useMemo(() => makeTerrainMaterial(tier, arrays.normal, arrays.layer.sand_dry), [tier, arrays])
+  const material = useMemo(() => makeTerrainMaterial(tier, arrays), [tier, arrays])
   // unmount では GPU の buffer だけを返す（キャッシュした BufferGeometry は次に描くときに送り直される）
   useEffect(() => () => geometry.dispose(), [geometry])
   useEffect(() => () => material.dispose(), [material])

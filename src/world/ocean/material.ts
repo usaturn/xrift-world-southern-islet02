@@ -2,7 +2,7 @@
  * 海の材質と、その材質だけの uniform（Spec §5.C）。
  *
  * - MeshPhysicalMaterial + patchMaterial。ior 1.333、事前乗算のアルファ（One / OneMinusSrcAlpha、
- *   blendSrcAlpha Zero・blendDstAlpha One でキャンバスのアルファを守る）、depthWrite、renderOrder −1（Ocean が置く）、
+ *   アルファも One / OneMinusSrcAlpha。地形の外の沖で後ろに何も無い画素もキャンバスのアルファが 1 になり、ページの背景が透けない）、depthWrite、renderOrder −1（Ocean が置く）、
  *   polygonOffset（−1, −4）、両面を 1 回で描く（forceSinglePass。2 回に分けると裏面の色が透けて見える）。
  * - 時間で変わる値は updateOceanUniforms が CPU の倍精度で求める（Gerstner の位相、傾きの表・泡・コースティクスの移動量、
  *   屈折の揺らぎの位相）。
@@ -18,7 +18,6 @@ import {
   type Texture,
   Vector2,
   Vector4,
-  ZeroFactor,
 } from 'three'
 import { phaseOf, scrollOf } from '../clock'
 import { WAVE_DIR, WIND_DIR } from '../constants'
@@ -130,8 +129,8 @@ export function makeOceanMaterial(tier: QualityTier, envMap: Texture | null, u: 
     blending: CustomBlending,
     blendSrc: OneFactor,
     blendDst: OneMinusSrcAlphaFactor,
-    blendSrcAlpha: ZeroFactor,
-    blendDstAlpha: OneFactor,
+    blendSrcAlpha: OneFactor,
+    blendDstAlpha: OneMinusSrcAlphaFactor,
     premultipliedAlpha: false,
     fog: false,
     polygonOffset: true,

@@ -125,6 +125,30 @@ export function settleDy(field: IslandField, src: PlainMesh, m: Matrix4, bury: n
   return -minGap - bury
 }
 
+/**
+ * 長い物（流木）を幹ごと砂に寝かせる y の移動量。局所の x（長い軸）を 8 区間に分け、区間ごとの最も低い点の
+ * 地面からの差の 3 番目に小さい値を −bury にする（下へ伸びた枝の切り株 1 本で幹が浮かないよう、切り株は砂に埋める）。
+ */
+function settleAlongLength(field: IslandField, src: PlainMesh, m: Matrix4, bury: number): number {
+  const nBin = 8
+  let xmin = Infinity
+  let xmax = -Infinity
+  for (let i = 0; i < src.pos.length / 3; i++) {
+    xmin = Math.min(xmin, src.pos[i * 3])
+    xmax = Math.max(xmax, src.pos[i * 3])
+  }
+  const mins = new Array<number>(nBin).fill(Infinity)
+  const v = new Vector3()
+  for (let i = 0; i < src.pos.length / 3; i++) {
+    const b = Math.min(nBin - 1, Math.floor(((src.pos[i * 3] - xmin) / Math.max(1e-6, xmax - xmin)) * nBin))
+    v.set(src.pos[i * 3], src.pos[i * 3 + 1], src.pos[i * 3 + 2]).applyMatrix4(m)
+    mins[b] = Math.min(mins[b], v.y - field.meshHeightAt(v.x, v.z))
+  }
+  const sorted = mins.filter((g) => Number.isFinite(g)).sort((a, b) => a - b)
+  const ref = sorted[Math.min(2, sorted.length - 1)]
+  return -ref - bury
+}
+
 /** 接地の検査用: 位置を地面からの差の小さい順に並べる */
 export function sortedProbe(field: IslandField, pos: ArrayLike<number>): Float32Array {
   const n = pos.length / 3
@@ -218,7 +242,7 @@ function buildWood(field: IslandField, placed: PlacedProps, drift: PlainMesh, co
       maxY = Math.max(maxY, v.y)
     }
   }
-  const dy = settleDy(field, drift, m, 0.08 * (maxY - minY))
+  const dy = settleAlongLength(field, drift, m, 0.08 * (maxY - minY))
   const driftwood = transformedGeometry(drift, m, dy)
   if (probe) probes.push({ label: 'wood:driftwood', positions: sortedProbe(field, driftwood.getAttribute('position').array) })
   // 当たり: 幹を x に沿って 6 区間に切り、区間ごとの中心と半径でカプセル

@@ -57,11 +57,11 @@ export class PalmStore {
     if (level === 'high' && this.plans[i].background) return false
     this.building.add(key)
     const out: LevelOutput = { trunk: null, leaves: null, triangles: 0 }
-    const self = this
+    const store = this
     const gen = (function* () {
       const t0 = performance.now()
       let spent = 0
-      const it = buildPalmLevel(self.plans[i], level, out)
+      const it = buildPalmLevel(store.plans[i], level, out)
       let lap = t0
       for (;;) {
         const r = it.next()
@@ -70,8 +70,8 @@ export class PalmStore {
         yield
         lap = performance.now()
       }
-      self.buildMs += spent
-      self.builds++
+      store.buildMs += spent
+      store.builds++
     })()
     enqueue(`palms/${this.plans[i].id}/${level}`, gen).then(
       () => {

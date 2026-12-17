@@ -482,7 +482,10 @@ debugHooks.frozen = query.get('t') !== 'live' && (query.get('t') !== null || vpD
 
 const rootElement = document.getElementById('root')
 if (!rootElement) throw new Error('Root element not found')
-const root = createRoot(rootElement)
+// HMR でこのモジュールが再実行されても、同じ要素に createRoot を 2 回呼ばない（React がエラーを出すため）
+const rootHolder = rootElement as HTMLElement & { islPreviewRoot?: ReturnType<typeof createRoot> }
+const root = rootHolder.islPreviewRoot ?? createRoot(rootElement)
+rootHolder.islPreviewRoot = root
 resolveSetup().then(
   (setup) => {
     debugHooks.frozen = setup.frozenSeconds !== null

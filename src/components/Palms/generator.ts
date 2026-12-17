@@ -42,8 +42,9 @@ export interface LevelParams {
 export const LEVELS: Record<PalmLevel, LevelParams> = {
   high: { leaflets: 85, leafSegs: 4, widthMul: 1.0, radial: 20, trunkSegs: 96, rachisRadial: 6, rachisSegs: 22, nut: [10, 8], rootFrac: 1, flowers: true },
   medium: { leaflets: 50, leafSegs: 3, widthMul: 1.65, radial: 12, trunkSegs: 48, rachisRadial: 4, rachisSegs: 12, nut: [7, 5], rootFrac: 0.5, flowers: true },
-  low: { leaflets: 26, leafSegs: 1, widthMul: 4.1, radial: 8, trunkSegs: 20, rachisRadial: 3, rachisSegs: 5, nut: [5, 3], rootFrac: 0, flowers: false },
-  vlow: { leaflets: 10, leafSegs: 1, widthMul: 9.8, radial: 6, trunkSegs: 8, rachisRadial: 0, rachisSegs: 4, nut: null, rootFrac: 0, flowers: false },
+  low: { leaflets: 32, leafSegs: 1, widthMul: 3.2, radial: 8, trunkSegs: 20, rachisRadial: 3, rachisSegs: 5, nut: [5, 3], rootFrac: 0, flowers: false },
+  // 葉片を少なく太くしすぎると、葉が櫛ではなく丸い塊の列に見える（low ティアの 20〜40 m）
+  vlow: { leaflets: 16, leafSegs: 1, widthMul: 6.0, radial: 6, trunkSegs: 8, rachisRadial: 0, rachisSegs: 4, nut: null, rootFrac: 0, flowers: false },
 }
 
 const UP = new Vector3(0, 1, 0)
