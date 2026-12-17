@@ -887,4 +887,3 @@ export class CrabRig {
     set(3, qx + ex + nx * wq, yq, qz + ez + nz * wq, -1, dq, softQ)
   }
 }
-
