@@ -1,0 +1,142 @@
+{
+  "comment": "CC0 素材の取得元と、public/ に出すファイルの作り方。fetch.py・build_textures.py・build_models.py・build_audio.py・report.py が読む。",
+  "retrieved": "2026-12-17",
+  "sources": {
+    "Ground092A": {
+      "provider": "ambientcg",
+      "kind": "texture",
+      "archive": "1K-JPG",
+      "members": {
+        "Color": "Ground092A_1K-JPG_Color.jpg",
+        "NormalGL": "Ground092A_1K-JPG_NormalGL.jpg",
+        "AmbientOcclusion": "Ground092A_1K-JPG_AmbientOcclusion.jpg",
+        "Roughness": "Ground092A_1K-JPG_Roughness.jpg",
+        "Displacement": "Ground092A_1K-JPG_Displacement.jpg"
+      }
+    },
+    "Ground060": {
+      "provider": "ambientcg",
+      "kind": "texture",
+      "archive": "1K-JPG",
+      "members": {
+        "Color": "Ground060_1K-JPG_Color.jpg",
+        "NormalGL": "Ground060_1K-JPG_NormalGL.jpg",
+        "AmbientOcclusion": "Ground060_1K-JPG_AmbientOcclusion.jpg",
+        "Roughness": "Ground060_1K-JPG_Roughness.jpg",
+        "Displacement": "Ground060_1K-JPG_Displacement.jpg"
+      }
+    },
+    "seaside_rock": { "provider": "polyhaven", "kind": "texture", "maps": ["Diffuse", "nor_gl", "arm"] },
+    "shell_floor_01": { "provider": "polyhaven", "kind": "texture", "maps": ["Diffuse", "nor_gl", "arm"] },
+    "coral_ground_02": { "provider": "polyhaven", "kind": "texture", "maps": ["Diffuse", "nor_gl", "arm"] },
+    "palm_tree_bark": { "provider": "polyhaven", "kind": "texture", "maps": ["Diffuse", "nor_gl", "arm"] },
+    "rough_wood": { "provider": "polyhaven", "kind": "texture", "maps": ["Diffuse", "nor_gl", "arm"] },
+    "coast_rocks_05": { "provider": "polyhaven", "kind": "model" },
+    "sand_rocks_small_01": { "provider": "polyhaven", "kind": "model" },
+    "coast_land_rocks_02": { "provider": "polyhaven", "kind": "model" },
+    "dead_tree_trunk_02": { "provider": "polyhaven", "kind": "model" },
+    "lambis_shell": { "provider": "polyhaven", "kind": "model" },
+    "beach-ocean-waves": {
+      "provider": "opengameart",
+      "kind": "audio",
+      "title": "beach ocean waves",
+      "page": "https://opengameart.org/content/beach-ocean-waves",
+      "authors": ["jasinski (Freesound #18363 alkaibeach.aif; OpenGameArt への投稿は qubodup)"],
+      "origin": "https://freesound.org/people/jasinski/sounds/18363/",
+      "licence": "CC0 1.0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "files": [
+        "https://opengameart.org/sites/default/files/wave_01_cc0-18363__jasinski__alkaibeach.flac",
+        "https://opengameart.org/sites/default/files/wave_02_cc0-18363__jasinski__alkaibeach.flac",
+        "https://opengameart.org/sites/default/files/wave_03_cc0-18363__jasinski__alkaibeach.flac",
+        "https://opengameart.org/sites/default/files/wave_04_cc0-18363__jasinski__alkaibeach.flac"
+      ]
+    }
+  },
+  "encodings": {
+    "sand": { "label": "JPEG q90 4:4:4 progressive", "quality": 90, "subsampling": 0, "progressive": true },
+    "color": { "label": "JPEG q82 4:2:0 progressive", "quality": 82, "subsampling": 2, "progressive": true },
+    "normal": { "label": "JPEG q90 4:4:4", "quality": 90, "subsampling": 0, "progressive": false },
+    "data": { "label": "JPEG q85 4:4:4", "quality": 85, "subsampling": 0, "progressive": false }
+  },
+  "textures": {
+    "sand_dry": {
+      "source": "Ground092A",
+      "tiers": ["1k", "512"],
+      "array": true,
+      "size1k": [1024, 1024],
+      "color": { "from": "Color", "encoding": "sand" },
+      "normal": { "from": "NormalGL" },
+      "data": { "suffix": "arh", "pack": ["AmbientOcclusion", "Roughness", "Displacement"] },
+      "ripples": true
+    },
+    "sand_wet": {
+      "source": "Ground060",
+      "tiers": ["1k", "512"],
+      "array": true,
+      "size1k": [1024, 1024],
+      "color": { "from": "Color", "encoding": "sand" },
+      "normal": { "from": "NormalGL" },
+      "data": { "suffix": "arh", "pack": ["AmbientOcclusion", "Roughness", "Displacement"] }
+    },
+    "rock": {
+      "source": "seaside_rock",
+      "tiers": ["1k", "512"],
+      "array": true,
+      "size1k": [1024, 1024],
+      "color": { "from": "Diffuse", "encoding": "color" },
+      "normal": { "from": "nor_gl" },
+      "data": { "suffix": "arm", "from": "arm" }
+    },
+    "shells": {
+      "source": "shell_floor_01",
+      "tiers": ["1k", "512"],
+      "array": true,
+      "size1k": [1024, 1024],
+      "color": { "from": "Diffuse", "encoding": "color" },
+      "normal": { "from": "nor_gl" },
+      "data": { "suffix": "arm", "from": "arm" }
+    },
+    "coral": {
+      "source": "coral_ground_02",
+      "tiers": ["1k", "512"],
+      "array": true,
+      "size1k": [1024, 1024],
+      "color": { "from": "Diffuse", "encoding": "color" },
+      "normal": { "from": "nor_gl" },
+      "data": { "suffix": "arm", "from": "arm" }
+    },
+    "palm_bark": {
+      "source": "palm_tree_bark",
+      "tiers": ["1k", "512"],
+      "array": false,
+      "size1k": [1024, 2048],
+      "color": { "from": "Diffuse", "encoding": "color" },
+      "normal": { "from": "nor_gl" },
+      "data": { "suffix": "arm", "from": "arm" }
+    },
+    "wood": {
+      "source": "rough_wood",
+      "tiers": ["512"],
+      "array": false,
+      "size1k": [1024, 1024],
+      "color": { "from": "Diffuse", "encoding": "color" },
+      "normal": { "from": "nor_gl" },
+      "data": { "suffix": "arm", "from": "arm" }
+    }
+  },
+  "models": {
+    "rock_a": { "source": "coast_rocks_05", "simplify": [0.004, 0.01], "texture": 512, "degreen": true },
+    "rock_b": { "source": "sand_rocks_small_01", "simplify": [0.0054, 0.01], "texture": 512, "degreen": true },
+    "rock_c": { "source": "coast_land_rocks_02", "simplify": [0.0031, 0.01], "texture": 512, "degreen": true },
+    "driftwood": { "source": "dead_tree_trunk_02", "simplify": [0.03, 0.01], "texture": 512, "degreen": false },
+    "conch": { "source": "lambis_shell", "simplify": [0.25, 0.001], "texture": 512, "degreen": false },
+    "conch_lod1": { "source": "lambis_shell", "simplify": [0.057, 0.01], "texture": 512, "degreen": false }
+  },
+  "audio": {
+    "surf_break_01": { "source": "beach-ocean-waves", "from": "wave_01_cc0-18363__jasinski__alkaibeach.flac" },
+    "surf_break_02": { "source": "beach-ocean-waves", "from": "wave_02_cc0-18363__jasinski__alkaibeach.flac" },
+    "surf_break_03": { "source": "beach-ocean-waves", "from": "wave_03_cc0-18363__jasinski__alkaibeach.flac" },
+    "surf_break_04": { "source": "beach-ocean-waves", "from": "wave_04_cc0-18363__jasinski__alkaibeach.flac" }
+  }
+}
