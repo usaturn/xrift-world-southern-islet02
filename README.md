@@ -1,148 +1,61 @@
-# XRift World Template
+# 南の小島（XRift ワールド）
 
-XRiftで動作するWebXRワールドを作成するための公式テンプレートです。
+真っ白な雲が浮かぶ青空の下、寄せては返す波が砂浜を濡らす、南の海の小さな島（環礁の小島・モツ）の XRift ワールドです。写実的な見た目を目指しています。
 
-## 概要
+## ワールドの内容
 
-このテンプレートは、XRift CLIで新しいワールドプロジェクトを作成する際に使用されます。React Three Fiber、Rapier物理エンジン、Three.jsを使用した3Dワールドの基本構成がセットアップ済みで、すぐに開発を始められます。
+- **空と雲**: 大気の散乱で色を決める青空と、ゆっくり流れる白い積雲
+- **海**: 澄んだラグーンと沖の深い青、礁嶺で砕ける波、砂浜を駆け上がっては引いていく遡上の波と泡
+- **砂浜**: サンゴ砂の白い浜。波に濡れた所は暗くなり、時間とともに乾いて明るさが戻る
+- **ヤシの木**: 曲がった幹と垂れた葉のココヤシ。風で葉が揺れ、砂に影を落とす
+- **生き物**: 横歩きで波を避け、近づくと逃げるスナガニ。空を舞う鳥
+- **漂着物**: 貝殻、ガラス瓶、流木、サンゴのかけら、岩。浅瀬で揺れる瓶
+- **植物**: 浜の低木や草。風で揺れる
+- **音**: 波の音と風の音（ワールドの音量に従う。最初のクリックの後に鳴り始める）
 
-## このテンプレートに含まれる機能
+動く物の時刻はサーバの時刻に揃えているので、同じインスタンスの全員に同じ波・雲・生き物の動きが見えます。
 
-- **React Three Fiber**: Reactコンポーネントとして3Dシーンを構築
-- **Rapier物理エンジン**: リアルな物理演算（衝突判定、重力など）
-- **Three.js**: WebGLベースの3Dグラフィックス
-- **Module Federation**: XRiftプラットフォームでの動的読み込み対応（`three/addons` を shared 依存として利用可能）
-- **TypeScript**: 型安全な開発環境
-- **サンプルワールド**: 物理演算やオブジェクト配置の実装例
+## 操作
 
-## 使い方
+PC・スマートフォン・VR で歩けます。島の外周の浅瀬（腰の深さ）まで入れます。
 
-### 1. XRift CLIをインストール
+| 操作 | PC | スマートフォン | VR |
+|------|----|--------------|----|
+| 移動 | W / A / S / D | 仮想ジョイスティック | スティック |
+| 視点 | クリックでマウスロック → マウス | ドラッグ | 頭の向き |
+| ジャンプ | Space | ジャンプボタン | ボタン |
 
-```bash
-npm install -g @xrift/cli
-```
+無限ジャンプと飛行は無効です（`xrift.json` の `physics`）。
 
-### 2. XRiftにログイン
-
-```bash
-xrift login
-```
-
-### 3. 新しいワールドプロジェクトを作成
+## 開発
 
 ```bash
-xrift create world my-world
+npm ci
+npm run dev        # 開発サーバ。表示された Local: の URL を開く
+npm run typecheck  # 型チェック
+npm run build      # 本番ビルド
 ```
 
-### 4. 開発サーバーを起動
+開発用の `preview.html`（開発サーバの `/preview.html`）は、決まった視点・時刻・品質でワールドを表示します。例: `/preview.html?vp=V01&q=high&t=1000`。本番のビルドには入りません。
 
-```bash
-cd my-world
-npm install
-npm run dev
-```
+### 構成
 
-ブラウザで http://localhost:5173 を開くと、一人称視点でワールドを確認できます。
-
-| 操作 | キー |
+| パス | 内容 |
 |------|------|
-| 視点操作 | 画面クリックでマウスロック → マウス移動 |
-| 移動 | W / A / S / D |
-| 上昇 / 下降 | E・Space / Q |
-| インタラクト | 照準を合わせてクリック |
-| マウスロック解除 | ESC |
-
-### 5. ビルド
-
-```bash
-npm run build
-```
-
-## 開発コマンド
-
-```bash
-# 開発サーバー起動（ホットリロード有効）
-npm run dev
-
-# プロダクションビルド
-npm run build
-
-# ビルド結果のプレビュー
-npm run preview
-
-# TypeScript型チェック
-npm run typecheck
-```
-
-## 物理設定（physics）
-
-xrift.jsonの`world.physics`セクションでワールドの物理動作をカスタマイズできます。
-
-| 設定 | 型 | デフォルト | 説明 |
-|------|-----|---------|------|
-| `gravity` | number | 9.81 | 重力の強さ |
-| `allowInfiniteJump` | boolean | true | 無限ジャンプを許可するか |
-| `allowFly` | boolean | true | 浮遊モード（フライモード）を許可するか |
-| `respawnThreshold` | number | -10 | この高さ（Y 座標）を下回るとスポーン地点へ戻す。スポーン地点より低くする |
-
-### 例：アスレチックワールド（無限ジャンプ禁止）
-
-```json
-{
-  "world": {
-    "physics": {
-      "allowInfiniteJump": false
-    }
-  }
-}
-```
-
-### 例：低重力ワールド
-
-```json
-{
-  "world": {
-    "physics": {
-      "gravity": 3.0
-    }
-  }
-}
-```
-
-## AI Agent Skills
-
-AIコーディングエージェントを使ってワールドを制作する場合、以下のコマンドでXRiftワールド制作に必要な情報をエージェントに取り込めます。
-
-```bash
-npx skills add WebXR-JP/xrift-skills
-```
-
-対応エージェント: Claude Code, Cursor, Copilot, Codex 等（40以上）
-
-## ドキュメント
-
-ワールド開発の詳細（アセットの読み込み、SpawnPoint、Interactable、useInstanceStateなど）については、公式ドキュメントをご覧ください。
-
-**[docs.xrift.net](https://docs.xrift.net)**
-
-## 関連リンク
-
-- [xrift-world-components](https://github.com/WebXR-JP/xrift-world-components) - ワールド開発用コンポーネントライブラリ
-- [xrift-cli](https://github.com/WebXR-JP/xrift-cli) - XRift CLI
-- [XRift](https://xrift.net) - XRiftプラットフォーム
-
-## サポート
-
-- Issues: [GitHub Issues](https://github.com/WebXR-JP/xrift-world-template/issues)
+| `src/World.tsx` | ワールドの組み立て |
+| `src/world/` | 共有の仕組み（島の形・海岸のベイク・時計・風・定数・シェーダの共通部分・配置） |
+| `src/components/` | 要素ごとの部品（Sky・Ocean・Terrain・Palms・Crabs・BeachProps・Vegetation・Birds・Audio・Lighting・Boundary） |
+| `src/dev/` | 開発用のプレビューと視点の定義 |
+| `public/` | テクスチャ・モデル・音（出典は `ASSETS.md`） |
+| `scripts/assets/` | 素材の取得・変換のスクリプト |
 
 ## ライセンス
 
-MIT
+コードは MIT です。`public/` の素材は CC0 の素材とテンプレートのサムネイルで、出典とライセンスは `ASSETS.md` にあります。
 
 ## agent-workspace での開発
 
-このリポジトリは [usaturn/agent-workspace](https://github.com/usaturn/agent-workspace) の `repo-create` の `xrift-world` profile で、XRift の公式テンプレートから作りました。ここより上はテンプレートの README のままです。開発は agent-workspace の登録プロジェクトとして行い、登録後は agent-workspace の `.agents/projects/xrift-world-southern-islet02.md` の規則を、このリポジトリの `AGENTS.md`・`CLAUDE.md` より優先します。
+このリポジトリは [usaturn/agent-workspace](https://github.com/usaturn/agent-workspace) の `repo-create` の `xrift-world` profile で、XRift の公式テンプレートから作りました。開発は agent-workspace の登録プロジェクトとして行い、登録後は agent-workspace の `.agents/projects/xrift-world-southern-islet02.md` の規則を、このリポジトリの `AGENTS.md`・`CLAUDE.md` より優先します。
 
 - リポジトリ: `usaturn/xrift-world-southern-islet02`。XRift のプロジェクト名（`package.json` など）: `xrift-world-southern-islet02`（XRift CLI は小文字の英数字とハイフンの名前しか受け付けないため、リポジトリ名から作りました）
 - テンプレートと版: `scripts/template-assets.json` の `template` と `cli`
