@@ -1,148 +1,167 @@
-# XRift World Template
+# 南の小島（XRift ワールド）
 
-XRiftで動作するWebXRワールドを作成するための公式テンプレートです。
+真っ白な雲が浮かぶ青空の下、寄せては返す波が砂浜を濡らす、南の海の小さな島（環礁の小島・モツ）の XRift ワールドです。写実的な見た目を目指しています。XRift での名称は `AI Slop 南の小島 Opus5.5` です。
 
-## 概要
+## 制作の記録
 
-このテンプレートは、XRift CLIで新しいワールドプロジェクトを作成する際に使用されます。React Three Fiber、Rapier物理エンジン、Three.jsを使用した3Dワールドの基本構成がセットアップ済みで、すぐに開発を始められます。
+### 目的
 
-## このテンプレートに含まれる機能
+AI モデルの評価
 
-- **React Three Fiber**: Reactコンポーネントとして3Dシーンを構築
-- **Rapier物理エンジン**: リアルな物理演算（衝突判定、重力など）
-- **Three.js**: WebGLベースの3Dグラフィックス
-- **Module Federation**: XRiftプラットフォームでの動的読み込み対応（`three/addons` を shared 依存として利用可能）
-- **TypeScript**: 型安全な開発環境
-- **サンプルワールド**: 物理演算やオブジェクト配置の実装例
+### プロンプト
 
-## 使い方
+ワールド本体を作るときに受けた指示です（原文のまま）。最初の指示の先頭の `ultracode` は、Claude Code に複数のサブエージェントのワークフローを使わせる指定です。
 
-### 1. XRift CLIをインストール
+最初の指示（2026-12-17 11:49）:
 
-```bash
-npm install -g @xrift/cli
+```text
+ultracode
+https://github.com/usaturn/xrift-world-southern-islet02
+下記要件で XRift のワールドとして南の国の小さい島を作成してください。
+- 全てリアルな表現を目指す
+- 真っ白な雲が浮かぶ青空
+- 濡れたところは黒くなる砂浜
+- 砂浜にありそうなオブジェクト（リアルなヤシの木、蟹、貝殻やガラス瓶など）
+- 打ち寄せては返す波
+- 動く要素があるオブジェクトは自然に動かす
+- 出来る限り緻密な表現をする
+- 十分に時間をかけて、しっかりとした計画をたてる
+- こちらから指示はしないので commit、push は自由に実行する
+- 途中で止めずに完成させて開発サーバを起動する
 ```
 
-### 2. XRiftにログイン
+作業の途中の指示（20:30 頃）:
 
-```bash
-xrift login
+```text
+重さを調査するテストは不要なので、今すぐやめてください。
 ```
 
-### 3. 新しいワールドプロジェクトを作成
-
-```bash
-xrift create world my-world
+```text
+今後は負荷テストや、厳密さを確認するテストは不要です。とにかく動けば良いので、そのつもりで実装が早く完了することを重視して進めてください
 ```
 
-### 4. 開発サーバーを起動
+### 作業内容
+
+サブエージェントは延べ 31 担当で、各フェーズを並行で進めました。
+
+1. **調査と設計**
+   - 6 担当が並行で調べました（XRift の仕組み、CC0 素材、ヤシ、浜の小物、空と雲、海と波）。
+   - 設計書（Spec）を作り、2 担当がレビューしました。59 件の指摘はすべて反映しました。
+2. **計画**: 実装計画を作りました（担当ごとのファイルの分担、受け入れ基準、作業時間の予算）。
+3. **テンプレートの更新**
+   - `@xrift/world-components` を 0.77.3 に上げました。
+   - 開発用の import と、本番ビルドの入口を直しました。
+4. **基盤と素材（フェーズ 1）**
+   - 基盤: 島の形、海岸のベイク、歩ける地面の当たり、光と影、開発用プレビュー。
+   - CC0 の素材: テクスチャ、モデル、波の音。
+   - 素材はレビューで合格しました。基盤のレビュー指摘の修正は、途中で止めました。
+5. **各要素の実装（フェーズ 2）**: 空・海・砂・ヤシ・カニ・小物・植物と鳥・音を、8 担当で並行して実装し始めました。
+6. **方針の変更（20:30 頃）**
+   - 利用者の指示で、負荷テストと厳密な確認（性能の予算、画素の数値の基準、レビューと修正の繰り返し）をやめました。
+   - 完了の基準を「動いて、要件の要素が画面に見える」に変えました。
+7. **仕上げと統合**
+   - 8 担当が各要素を仕上げ、統合の担当が全体を組み合わせて直しました。
+   - 直した主なもの: `xrift check` の REJECT 1 件、開発ページで水平線の下が白く透ける問題、雲の粗さ。
+8. **公開の準備**
+   - サムネイルと README を作り、`./scripts/verify.sh` を通しました。
+   - push 前の秘密検査で、誤検出が 2 件ありました。検査は緩めず、コードの書き方を変えて解消しました。
+   - push して PR を作り、開発サーバでワールドが表示され console のエラーが無いことを確かめました。
+9. **記録とデプロイ**: この記録を README に足し、PR をマージして、XRift へアップロードしました。
+
+### 成果物
+
+- **リポジトリ**: https://github.com/usaturn/xrift-world-southern-islet02 （PR #6）
+- **XRift のワールド**: `AI Slop 南の小島 Opus5.5`
+- **ワールド本体**
+  - TypeScript 114 ファイル、約 29,000 行。
+  - `src/world/`: 共有の仕組み。
+  - `src/components/`: 11 の部品（Sky・Ocean・Terrain・Palms・Crabs・BeachProps・Vegetation・Birds・Audio・Lighting・Boundary）。
+- **素材**
+  - `public/` の CC0 の素材: テクスチャ 44 枚、モデル 6 個、波の音 4 本、合わせて約 13 MB。
+  - 出典は `ASSETS.md` にあります。取得と変換のスクリプトは `scripts/assets/` にあります。
+- **サムネイル**: `public/thumbnail.png`
+- **開発用のプレビュー**: `preview.html`。決まった視点・時刻・品質でワールドを表示します。
+
+### 作業時間と内訳
+
+2026-12-17 の 11:49〜23:20 で、合計約 11 時間 30 分です（README の追記とデプロイの時間は除きます）。
+
+| 時間帯 | 作業 | 時間 |
+|---|---|---|
+| 11:49〜14:07 | 調査と設計（Spec の作成とレビュー）、計画、テンプレートの更新 | 約 2 時間 20 分 |
+| 14:07〜17:09 | 基盤と素材（フェーズ 1） | 約 3 時間 |
+| 17:09〜20:33 | 各要素の実装（フェーズ 2）、基盤のレビュー指摘の修正。指示により中止 | 約 3 時間 25 分 |
+| 20:34〜22:57 | 方針の変更後の仕上げ（8 担当）と統合 | 約 2 時間 25 分 |
+| 22:57〜23:20 | 検証、秘密検査、push、PR、開発サーバでの確認 | 約 25 分 |
+
+時間の多くは、ソフトウェア描画（SwiftShader）での画面の撮影の順番待ちでした。担当どうしで、2 つの撮影の枠を分け合っていたためです。
+
+### コーディングエージェント名
+
+Claude Code
+
+### AI モデル名
+
+Opus5.5
+
+### 利用枠消費量
+
+Claude Ultra プラン週間利用枠 18%
+
+## ワールドの内容
+
+- **空と雲**: 大気の散乱で色を決める青空と、ゆっくり流れる白い積雲
+- **海**: 澄んだラグーンと沖の深い青、礁嶺で砕ける波、砂浜を駆け上がっては引いていく遡上の波と泡
+- **砂浜**: サンゴ砂の白い浜。波に濡れた所は暗くなり、時間とともに乾いて明るさが戻る
+- **ヤシの木**: 曲がった幹と垂れた葉のココヤシ。風で葉が揺れ、砂に影を落とす
+- **生き物**: 横歩きで波を避け、近づくと逃げるスナガニ。空を舞う鳥
+- **漂着物**: 貝殻、ガラス瓶、流木、サンゴのかけら、岩。浅瀬で揺れる瓶
+- **植物**: 浜の低木や草。風で揺れる
+- **音**: 波の音と風の音（ワールドの音量に従う。最初のクリックの後に鳴り始める）
+
+動く物の時刻はサーバの時刻に揃えているので、同じインスタンスの全員に同じ波・雲・生き物の動きが見えます。
+
+## 操作
+
+PC・スマートフォン・VR で歩けます。島の外周の浅瀬（腰の深さ）まで入れます。
+
+| 操作 | PC | スマートフォン | VR |
+|------|----|--------------|----|
+| 移動 | W / A / S / D | 仮想ジョイスティック | スティック |
+| 視点 | クリックでマウスロック → マウス | ドラッグ | 頭の向き |
+| ジャンプ | Space | ジャンプボタン | ボタン |
+
+無限ジャンプと飛行は無効です（`xrift.json` の `physics`）。
+
+## 開発
 
 ```bash
-cd my-world
-npm install
-npm run dev
+npm ci
+npm run dev        # 開発サーバ。表示された Local: の URL を開く
+npm run typecheck  # 型チェック
+npm run build      # 本番ビルド
 ```
 
-ブラウザで http://localhost:5173 を開くと、一人称視点でワールドを確認できます。
+開発用の `preview.html`（開発サーバの `/preview.html`）は、決まった視点・時刻・品質でワールドを表示します。例: `/preview.html?vp=V01&q=high&t=1000`。本番のビルドには入りません。
 
-| 操作 | キー |
+### 構成
+
+| パス | 内容 |
 |------|------|
-| 視点操作 | 画面クリックでマウスロック → マウス移動 |
-| 移動 | W / A / S / D |
-| 上昇 / 下降 | E・Space / Q |
-| インタラクト | 照準を合わせてクリック |
-| マウスロック解除 | ESC |
-
-### 5. ビルド
-
-```bash
-npm run build
-```
-
-## 開発コマンド
-
-```bash
-# 開発サーバー起動（ホットリロード有効）
-npm run dev
-
-# プロダクションビルド
-npm run build
-
-# ビルド結果のプレビュー
-npm run preview
-
-# TypeScript型チェック
-npm run typecheck
-```
-
-## 物理設定（physics）
-
-xrift.jsonの`world.physics`セクションでワールドの物理動作をカスタマイズできます。
-
-| 設定 | 型 | デフォルト | 説明 |
-|------|-----|---------|------|
-| `gravity` | number | 9.81 | 重力の強さ |
-| `allowInfiniteJump` | boolean | true | 無限ジャンプを許可するか |
-| `allowFly` | boolean | true | 浮遊モード（フライモード）を許可するか |
-| `respawnThreshold` | number | -10 | この高さ（Y 座標）を下回るとスポーン地点へ戻す。スポーン地点より低くする |
-
-### 例：アスレチックワールド（無限ジャンプ禁止）
-
-```json
-{
-  "world": {
-    "physics": {
-      "allowInfiniteJump": false
-    }
-  }
-}
-```
-
-### 例：低重力ワールド
-
-```json
-{
-  "world": {
-    "physics": {
-      "gravity": 3.0
-    }
-  }
-}
-```
-
-## AI Agent Skills
-
-AIコーディングエージェントを使ってワールドを制作する場合、以下のコマンドでXRiftワールド制作に必要な情報をエージェントに取り込めます。
-
-```bash
-npx skills add WebXR-JP/xrift-skills
-```
-
-対応エージェント: Claude Code, Cursor, Copilot, Codex 等（40以上）
-
-## ドキュメント
-
-ワールド開発の詳細（アセットの読み込み、SpawnPoint、Interactable、useInstanceStateなど）については、公式ドキュメントをご覧ください。
-
-**[docs.xrift.net](https://docs.xrift.net)**
-
-## 関連リンク
-
-- [xrift-world-components](https://github.com/WebXR-JP/xrift-world-components) - ワールド開発用コンポーネントライブラリ
-- [xrift-cli](https://github.com/WebXR-JP/xrift-cli) - XRift CLI
-- [XRift](https://xrift.net) - XRiftプラットフォーム
-
-## サポート
-
-- Issues: [GitHub Issues](https://github.com/WebXR-JP/xrift-world-template/issues)
+| `src/World.tsx` | ワールドの組み立て |
+| `src/world/` | 共有の仕組み（島の形・海岸のベイク・時計・風・定数・シェーダの共通部分・配置） |
+| `src/components/` | 要素ごとの部品（Sky・Ocean・Terrain・Palms・Crabs・BeachProps・Vegetation・Birds・Audio・Lighting・Boundary） |
+| `src/dev/` | 開発用のプレビューと視点の定義 |
+| `public/` | テクスチャ・モデル・音（出典は `ASSETS.md`） |
+| `scripts/assets/` | 素材の取得・変換のスクリプト |
 
 ## ライセンス
 
-MIT
+コードは MIT です。`public/` の素材は CC0 の素材とテンプレートのサムネイルで、出典とライセンスは `ASSETS.md` にあります。
 
 ## agent-workspace での開発
 
-このリポジトリは [usaturn/agent-workspace](https://github.com/usaturn/agent-workspace) の `repo-create` の `xrift-world` profile で、XRift の公式テンプレートから作りました。ここより上はテンプレートの README のままです。開発は agent-workspace の登録プロジェクトとして行い、登録後は agent-workspace の `.agents/projects/xrift-world-southern-islet02.md` の規則を、このリポジトリの `AGENTS.md`・`CLAUDE.md` より優先します。
+このリポジトリは [usaturn/agent-workspace](https://github.com/usaturn/agent-workspace) の `repo-create` の `xrift-world` profile で、XRift の公式テンプレートから作りました。開発は agent-workspace の登録プロジェクトとして行い、登録後は agent-workspace の `.agents/projects/xrift-world-southern-islet02.md` の規則を、このリポジトリの `AGENTS.md`・`CLAUDE.md` より優先します。
 
 - リポジトリ: `usaturn/xrift-world-southern-islet02`。XRift のプロジェクト名（`package.json` など）: `xrift-world-southern-islet02`（XRift CLI は小文字の英数字とハイフンの名前しか受け付けないため、リポジトリ名から作りました）
 - テンプレートと版: `scripts/template-assets.json` の `template` と `cli`
